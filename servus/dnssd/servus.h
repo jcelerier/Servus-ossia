@@ -62,11 +62,16 @@ public:
         if (scm == nullptr)
             return false;
 
-        SC_HANDLE hService = OpenServiceW(scm, L"Bonjour Service", GENERIC_READ);
+        // Windows lets only interactive sessions and services ask about a
+        // service: elsewhere, in an ssh session or a scheduled task, this is
+        // refused. A refusal means that Bonjour is there: when it is not,
+        // the error is ERROR_SERVICE_DOES_NOT_EXIST.
+        SC_HANDLE hService = OpenServiceW(scm, L"Bonjour Service", SERVICE_QUERY_STATUS);
         if (hService == nullptr)
         {
+          const bool refused = GetLastError() == ERROR_ACCESS_DENIED;
           CloseServiceHandle(scm);
-          return false;
+          return refused;
         }
 
         SERVICE_STATUS status{};
