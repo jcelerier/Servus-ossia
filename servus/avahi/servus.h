@@ -230,9 +230,12 @@ public:
                                 (AvahiClientFlags)(0), _clientCBS, this,
                                 &error );
     if( !_client )
+    {
+      avahi.simple_poll_free( _poll );
       throw std::runtime_error(
           std::string( "Can't setup avahi client: " ) +
           avahi.strerror( error ));
+    }
   }
 
 
