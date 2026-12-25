@@ -404,8 +404,7 @@ private:
         else // dns_sd.h: callback with the Add flag NOT set indicates a Remove
         {
             _instanceMap.erase( name );
-            for( Listener* listener : _listeners )
-                listener->instanceRemoved( name );
+            _notify( &Listener::instanceRemoved, name );
         }
     }
 
@@ -444,8 +443,7 @@ private:
             values[ key ] = std::string( value, valueLen );
             ++i;
         }
-        for( Listener* listener : _listeners )
-            listener->instanceAdded( _browsedName );
+        _notify( &Listener::instanceAdded, _browsedName );
     }
 };
 }
