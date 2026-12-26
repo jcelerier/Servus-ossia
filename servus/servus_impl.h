@@ -22,6 +22,7 @@
 #include <cstring>
 #include <map>
 #include <unordered_set>
+#include <vector>
 
 // for NI_MAXHOST
 #ifdef _WIN32
@@ -164,6 +165,17 @@ protected:
     InstanceMap _instanceMap; //!< last discovered data
     ValueMap _data;   //!< self data to announce
     Listeners _listeners;
+
+    // A listener may remove itself, or another one, when it is called
+    void _notify( void ( Listener::*event )( const std::string& ),
+                  const std::string& instance )
+    {
+        const std::vector< Listener* > listeners( _listeners.begin(),
+                                                  _listeners.end( ));
+        for( Listener* listener : listeners )
+            if( _listeners.count( listener ) > 0 )
+                ( listener->*event )( instance );
+    }
 
     virtual void _updateRecord() = 0;
 };
